@@ -7,6 +7,7 @@
  * Primary Branch: main
  * Description: Logging plugin for WordPress.
  * Version: 1.1.1
+ * Requires PHP: 8.2
  * Author: Daggerhart Lab
  * Author URI: https://daggerhartlab.com
  * License: GPL-3.0+

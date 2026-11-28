@@ -47,6 +47,21 @@ class Settings {
 		return self::all()['digest_email'];
 	}
 
+	/**
+	 * Whether digest emails may be sent from this environment.
+	 *
+	 * The DAGLAB_LOG_DIGEST_ENABLED constant wins when defined. Otherwise only
+	 * production sends, so a database copied to dev, test, Tugboat or local
+	 * doesn't email.
+	 */
+	public static function digestAllowedHere(): bool {
+		if ( defined( 'DAGLAB_LOG_DIGEST_ENABLED' ) ) {
+			return (bool) constant( 'DAGLAB_LOG_DIGEST_ENABLED' );
+		}
+
+		return 'production' === wp_get_environment_type();
+	}
+
 	public static function getAnonymizeIp(): bool {
 		return self::all()['anonymize_ip'];
 	}

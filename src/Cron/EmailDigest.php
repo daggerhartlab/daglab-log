@@ -27,10 +27,10 @@ class EmailDigest {
 	/**
 	 * Schedule the cleanup cron if not already scheduled.
 	 */
-	public function scheduleJob(bool $enabled = null, string $frequency = null): void {
+	public function scheduleJob(?bool $enabled = null, ?string $frequency = null): void {
 		$enabled = $enabled ?? Settings::getDigestEnabled();
 		$frequency = $frequency ?? Settings::getDigestFrequency();
-		if ($enabled && !wp_next_scheduled(static::CRON_HOOK)) {
+		if ($enabled && Settings::digestAllowedHere() && !wp_next_scheduled(static::CRON_HOOK)) {
 			wp_schedule_event(time(), $frequency, static::CRON_HOOK);
 		}
 	}
@@ -46,6 +46,11 @@ class EmailDigest {
 	 * Send an email digest of log messages.
 	 */
 	public function process(): void {
+		// Checked here too: a copied database brings production's schedule along.
+		if (!Settings::getDigestEnabled() || !Settings::digestAllowedHere()) {
+			return;
+		}
+
 		$stats = $this->getDigestStats();
 
 		// If no new logs, do not send email.
@@ -66,7 +71,7 @@ class EmailDigest {
 			$message .= "$name ($level): $count\n";
 		}
 		$message .= "\nRecent log messages can be reviewed: " . admin_url('tools.php?page=' . LogsPage::PAGE_SLUG);
-		$message .= "\nSettings for this digest can be changed: " . admin_url('options_general.php?page=' . SettingsPage::PAGE_SLUG);
+		$message .= "\nSettings for this digest can be changed: " . admin_url('options-general.php?page=' . SettingsPage::PAGE_SLUG);
 
 		\wp_mail( Settings::getDigestEmail(), $subject, $message );
 	}

@@ -48,10 +48,59 @@ Configure the plugin through the WordPress admin:
 - **Digest Frequency**: How often to send digest emails
 - **Digest Email**: Email address for notifications
 
+### Email digest and environments
+
+Digest emails are only sent from production, so a database copied to Pantheon
+dev/test, Tugboat or Lando doesn't email anyone. "Production" is WordPress's
+environment type (`wp_get_environment_type()`), set from the `WP_ENVIRONMENT_TYPE`
+constant or environment variable; WordPress assumes `production` when it's unset.
+
+To override it on an environment, define a constant in that environment's
+`wp-config.php`:
+
+```php
+// Never send digest emails from here.
+define( 'DAGLAB_LOG_DIGEST_ENABLED', false );
+
+// Send digest emails from here even though it isn't production.
+define( 'DAGLAB_LOG_DIGEST_ENABLED', true );
+```
+
+The settings page says when the digest is enabled but held back on the current
+environment, and why.
+
+## Development
+
+### Tests
+
+Unit tests run without WordPress; [Brain Monkey](https://github.com/Brain-WP/BrainMonkey)
+stands in for the WordPress functions. The tooling has its own `tests/composer.json`,
+and `tests/` is excluded from release archives.
+
+```bash
+composer --working-dir=tests install
+tests/vendor/bin/phpunit
+```
+
+The **Tests** workflow (`.github/workflows/tests.yml`) runs the suite on every pull
+request and on pushes to `main`, on PHP 8.2, 8.3 and 8.4.
+
+### Releasing
+
+Run the **Release** workflow from the Actions tab on `main`, or:
+
+```bash
+gh workflow run release-version.yml -f version=1.2.0
+```
+
+It stamps the `Version:` header, commits, tags that commit, and pushes `main` and
+the tag together. Git Updater installs from the newest tag. Don't push release tags
+by hand.
+
 ## Requirements
 
 - WordPress 5.0 or higher
-- PHP 7.4 or higher
+- PHP 8.2 or higher
 - Composer for dependency management
 
 ## License

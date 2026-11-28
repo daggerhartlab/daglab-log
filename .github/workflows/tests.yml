@@ -1,0 +1,41 @@
+name: Tests
+
+# Runs the PHPUnit suite on pull requests and on pushes to main. WordPress is
+# not loaded: Brain Monkey stands in for it (see phpunit.xml.dist).
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpunit:
+    name: PHPUnit (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The plugin's minimum (Requires PHP: 8.2) through the newest our sites run.
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Runner
+        uses: daggerhartlab/devops-shared-actions/.github/actions/setup-runner@v1
+        with:
+          php_version: ${{ matrix.php }}
+
+      - name: Install Test Tooling
+        run: composer install --no-progress --no-interaction --working-dir=tests
+
+      - name: Run PHPUnit
+        run: tests/vendor/bin/phpunit

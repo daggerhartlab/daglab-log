@@ -204,6 +204,19 @@ class SettingsPage {
 		<input type="hidden" name="<?= $this->optionName ?>[digest_enabled]" value="0">
 		<input id="digest_enabled" type="checkbox" name="<?= $this->optionName ?>[digest_enabled]" value="1" <?php checked(1, $value) ?> />
 		<?= __('Enable email digest of error logs using cron.', 'daglab-log') ?>
+		<?php if (!Settings::digestAllowedHere()) : ?>
+			<p class="description">
+				<?php if (defined('DAGLAB_LOG_DIGEST_ENABLED')) : ?>
+					<?= esc_html__('Digest emails are disabled on this environment by the DAGLAB_LOG_DIGEST_ENABLED constant.', 'daglab-log') ?>
+				<?php else : ?>
+					<?= esc_html(sprintf(
+						/* translators: %s: WordPress environment type, e.g. staging. */
+						__('Digest emails are only sent from production; this environment is "%s". Define DAGLAB_LOG_DIGEST_ENABLED as true in wp-config.php to send from here anyway.', 'daglab-log'),
+						wp_get_environment_type()
+					)) ?>
+				<?php endif; ?>
+			</p>
+		<?php endif; ?>
 		<?php
 		echo ob_get_clean();
 	}

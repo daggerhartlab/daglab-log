@@ -1,0 +1,19 @@
+{
+    "name": "daggerhartlab/daglab-log-tests",
+    "description": "Development-only test tooling. Kept apart from the plugin's composer.json so the committed vendor/ stays the plugin's autoloader alone.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {},
+    "require-dev": {
+        "phpunit/phpunit": "^11.5",
+        "brain/monkey": "^2.6"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "DagLabLog\\Tests\\": ""
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

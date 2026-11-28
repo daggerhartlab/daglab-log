@@ -1,0 +1,6 @@
+# Keep development files out of release archives, which Git Updater installs.
+/tests export-ignore
+/phpunit.xml.dist export-ignore
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore

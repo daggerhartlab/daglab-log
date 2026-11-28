@@ -6,7 +6,7 @@
  * GitHub Plugin URI: daggerhartlab/daglab-log
  * Primary Branch: main
  * Description: Logging plugin for WordPress.
- * Version: 1.1.1
+ * Version: 1.2.0
  * Requires PHP: 8.2
  * Author: Daggerhart Lab
  * Author URI: https://daggerhartlab.com
